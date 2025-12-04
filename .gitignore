@@ -1,0 +1,28 @@
+# 环境变量文件（包含敏感信息）
+deploy/.env
+
+# Docker相关
+deploy/ssl/
+deploy/backend-publish/
+deploy/frontend-publish/
+*.tar.gz
+backups/
+
+# 操作系统文件
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 日志文件
+*.log
+logs/
+
+# 临时文件
+*.tmp
+*.temp

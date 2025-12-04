@@ -1,0 +1,76 @@
+services:
+  # PostgreSQL 数据库
+  postgres:
+    image: postgres:15-alpine
+    container_name: simple_blog_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      PGPORT: 5433
+      TZ: Asia/Shanghai
+    ports:
+      - "${POSTGRES_PORT}:5433"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB} -p 5433"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - simple_blog_network
+
+  # .NET 后端 API
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: simple_blog_backend
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      APP_URLS: ${APP_URLS}
+      DB_CONNECTION_STRING: ${DB_CONNECTION_STRING}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY}
+      JWT_ISSUER: ${JWT_ISSUER}
+      JWT_AUDIENCE: ${JWT_AUDIENCE}
+      JWT_KEY_ID: ${JWT_KEY_ID}
+      TZ: Asia/Shanghai
+    ports:
+      - "${BACKEND_PORT}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - simple_blog_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Vue 前端
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: simple_blog_frontend
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${FRONTEND_PORT}:80"
+    depends_on:
+      - backend
+    networks:
+      - simple_blog_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  simple_blog_network:
+    driver: bridge

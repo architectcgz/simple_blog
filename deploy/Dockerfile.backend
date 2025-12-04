@@ -1,0 +1,14 @@
+FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine
+WORKDIR /app
+EXPOSE 8080
+
+# 使用阿里云镜像源加速
+RUN sed -i 's/dl-cdn.alpinelinux.org/mirrors.aliyun.com/g' /etc/apk/repositories
+
+# 安装 curl 用于健康检查
+RUN apk add --no-cache curl
+
+# 直接复制已发布的文件
+COPY ./backend-publish/ .
+
+ENTRYPOINT ["dotnet", "Backend.dll"]
